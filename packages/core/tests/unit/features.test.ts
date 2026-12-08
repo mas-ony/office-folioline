@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import type { Node as PMNode } from 'prosemirror-model';
 import { describe, expect, it } from 'vitest';
 import { importDocx } from '../../src/core/import/importer';
-import { bordersCss, shadingCss, spacingCss } from '../../src/core/model/css';
+import { bordersCss, fontStack, shadingCss, spacingCss } from '../../src/core/model/css';
 import { schema } from '../../src/core/model/schema';
 import { textBoxLook } from '../../src/core/model/textbox';
 import { DEFAULT_TEXT_WATERMARK } from '../../src/core/model/watermark';
@@ -237,6 +237,19 @@ describe('paragraph spacing CSS', () => {
     const dom = schema.nodes.paragraph.spec.toDOM!(schema.nodes.paragraph.create({ spacing: { after: 160 }, shading: 'EDF3FB' })) as [string, Record<string, string>];
     expect(dom[1].style).toContain('--dx-sa: 8pt');
     expect(dom[1].style).toContain('--dx-oa: 1');
+  });
+});
+
+describe('values from the file in CSS', () => {
+  it('keep only colours, known alignments and font names that stay inside their quotes', () => {
+    const rule = '000;BACKGROUND-IMAGE:URL(//X.TEST/P)';
+    expect(shadingCss(rule)).toEqual([]);
+    const cell = schema.nodes.table_cell.spec.toDOM!(schema.nodes.table_cell.create({ shading: rule, vAlign: 'top;background:url(//x.test/v)' })) as [string, Record<string, string>];
+    expect(cell[1].style).toBeUndefined();
+    const mark = schema.marks.shading.spec.toDOM!(schema.marks.shading.create({ fill: rule }), true) as [string, Record<string, string>];
+    expect(mark[1].style).toBe('background-color: transparent');
+    expect(fontStack("X\n;background-image:url(//x.test/f);--a:'")).toBe(`"X;background-image:url(//x.test/f);--a:'", sans-serif`);
+    expect(fontStack('Y\\')).toBe('"Y", sans-serif');
   });
 });
 

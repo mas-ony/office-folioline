@@ -235,22 +235,24 @@ const server = await DocxEditorAPI.createServer(bytes, { author: 'Robot' }); // 
 
 ## Tests
 
-- 172 unit tests (Vitest). In `@folioline/core`: XML, import, export and round trips of six test
+- 175 unit tests (Vitest). In `@folioline/core`: XML, import, export and round trips of six test
   documents and the seven examples (each also compared through pandoc), footnotes and endnotes,
   fields, review features (comments, suggesting, markup modes, hidden reviewers, formatting
   tracking, search, list styles, table actions, bookmarks and cross-references, footnote editing,
   copy formatting), the sample document, Markdown export and escaping, watermarks, the table of
   contents, splitting cells and borders, forms protection, picture wrapping, shapes and groups
   (theme colours, outlines, text in a group, copy and paste, vector paths in PDF files), page setup,
-  paragraph settings, text boxes, paragraph spacing CSS, interface text formatting, the completeness
-  of all eleven translations, the PDF writer and fonts (text checked with pdftotext), the header and
-  footer distances typed in the Options menu, lengths in inches and centimetres in the dialogs, and
-  both programming interfaces. In `@folioline/relay`: rooms, two simulated clients editing at once,
-  late joiners and another base path. In `@folioline/react` and `@folioline/vue`, the same scenarios
-  for `mount()`: opening a document with a dark appearance and cleaning up, Settings reporting a new
-  name and dialogs in the layer, two editors on one page, and Replace all using the query just typed
-  before its search has run.
-- 72 end-to-end tests (Playwright), the same 36 against the React app and the Vue app: 27 desktop
+  paragraph settings, text boxes, paragraph spacing CSS, colours, alignment and font names from a
+  file kept inside their CSS values, an author name with `$` signs and a new document's font name
+  with quotes kept as typed, interface text formatting, the completeness of all eleven translations,
+  the PDF writer and fonts (text checked with pdftotext), the header and footer distances typed in
+  the Options menu, lengths in inches and centimetres in the dialogs, and both programming
+  interfaces. In `@folioline/relay`: rooms, two simulated clients editing at once, late joiners and
+  another base path. In `@folioline/react` and `@folioline/vue`, the same scenarios for `mount()`:
+  opening a document with a dark appearance and cleaning up, Settings reporting a new name and
+  dialogs in the layer, two editors on one page, and Replace all using the query just typed before
+  its search has run.
+- 78 end-to-end tests (Playwright), the same 39 against the React app and the Vue app: 30 desktop
   (the sample with its review panel and page fields, toolbar formatting, menus and the table grid,
   comments with replies and resolve, suggestions accepted and rejected, Display for Review and
   reviewer filters, the navigation pane with find, replace and bookmarks, the Page Setup, Paragraph
@@ -259,17 +261,19 @@ const server = await DocxEditorAPI.createServer(bytes, { author: 'Robot' }); // 
   the paragraph that wraps around it, shapes and a group of a picture, a text box and a line drawn
   on the page and in the PDF, printing every page with no blank one after the last, a picture
   wrapped top and bottom at its offset and aligned right (still aligned after its dialog is applied
-  again), header editing with page numbers, the header Options menu (page X of Y, distances, a
-  different first page, linking a section to the previous one), Word, PDF and Markdown export,
-  settings with name, dark appearance, German and Hebrew, zoom and the narrow-window toolbar, the
-  examples, the table right-click menu, the page API, dragging a margin on the ruler, a footnote
-  inserted and edited in its dialog, template fields filled under forms protection and two people
-  editing in real time) and 9 phone (Pixel 7: tap and type in reflowed text, a tap through the
-  message at the bottom of the screen, the scrolling toolbar and the More sheet, the menu sheet with
-  modes, review and page view, an example opened from the menu sheet with its pages scaled to the
-  screen, comments in the review sheet, Word and PDF export from the menu sheet and Word export from
-  the Export menu, find in the navigation sheet). The suite also passes over plain HTTP LAN
-  addresses.
+  again), the work of a lost tab recovered still unsaved (asking first when the new tab has changes)
+  while an open tab's copy is left alone, no recovery copy after a quick save, a document opened by
+  address offering its unsaved changes after a reload, header editing with page numbers, the header
+  Options menu (page X of Y, distances, a different first page, linking a section to the previous
+  one), Word, PDF and Markdown export, settings with name, dark appearance, German and Hebrew, zoom
+  and the narrow-window toolbar, the examples, the table right-click menu, the page API, dragging a
+  margin on the ruler, a footnote inserted and edited in its dialog, template fields filled under
+  forms protection and two people editing in real time) and 9 phone (Pixel 7: tap and type in
+  reflowed text, a tap through the message at the bottom of the screen, the scrolling toolbar and
+  the More sheet, the menu sheet with modes, review and page view, an example opened from the menu
+  sheet with its pages scaled to the screen, comments in the review sheet, Word and PDF export from
+  the menu sheet and Word export from the Export menu, find in the navigation sheet). The suite also
+  passes over plain HTTP LAN addresses.
 
 ## Layout
 
@@ -290,7 +294,7 @@ const server = await DocxEditorAPI.createServer(bytes, { author: 'Robot' }); // 
 | `packages/relay` | `@folioline/relay`: live-session relay, as a Vite plugin or Node middleware |
 | `apps/web-react` | The full-page app in React |
 | `apps/web-vue` | The same app in Vue |
-| `apps/web-shared` | What both apps share: `src/shell.ts` reads the address, lists the examples, keeps the settings and unsaved work, sets the window title and the page's language, opens dropped files and installs the page API; `src/app.css` has the page styles; `public/` has the icons, manifest, service worker and example documents (generated by `scripts/make-fixtures.mjs`); `vite/assetLicenses.ts` completes the builds' licence files |
+| `apps/web-shared` | What both apps share: `src/shell.ts` reads the address, lists the examples, keeps the settings and unsaved work, sets the window title and the page's language, opens dropped files and installs the page API; `src/app.css` has the page styles; `public/` has the icons, manifest, service worker and example documents (generated by `scripts/make-fixtures.mjs`); `vite/assetLicenses.ts` completes the builds' licence files, and `vite/precache.ts` writes each build's files into its service worker's list |
 | `tests/e2e` | Playwright tests, run against both apps (one opens the `drawings.docx` test document) |
 | `scripts` | Test documents and examples (`make-fixtures.mjs`) |
 | `npm` | The npm package `folioline` (the built React app): its manifest, README and licence. Packing or publishing it there (`pnpm pack`, `npm publish`) runs `pnpm build:npm` first, and the package holds only `dist` |

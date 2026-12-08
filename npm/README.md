@@ -32,10 +32,11 @@ python3 -m http.server -d node_modules/folioline/dist 8080    # then open http:/
 
 Serve it over HTTP: browsers do not run its scripts from a `file://` address.
 
-Over HTTPS (or on `localhost`) the app also works offline and can be installed, and an installed
-app opens DOCX files from the system's "Open with". Over plain HTTP, such as a local network
-address, the clipboard API, file pickers, the share sheet and offline use are not available, and
-the app works without them.
+Over HTTPS (or on `localhost`) the app can be installed, and once it has been opened it also works
+offline: its service worker keeps a copy of the app's files, the examples included (about 6.4 MB);
+other files, such as one named by `?src=`, need the network. An installed app opens DOCX files from
+the system's "Open with". Over plain HTTP, such as a local network address, the clipboard API, file
+pickers, the share sheet and offline use are not available, and the app works without them.
 
 ## Files
 
@@ -111,11 +112,12 @@ change and `save()` without showing it.
 
 ## Storage
 
-The app keeps unsaved work in IndexedDB (the database `folioline`) and, when it starts without
-address options, offers to recover what was kept in the last 14 days. It keeps its settings (the
-user's name, the language, appearance, rulers, the side panel and the markup options) in
-localStorage under `folioline-` keys, and its offline copy in the cache `folioline-v1`. Copies
-served from the same origin share them.
+The app keeps unsaved work in IndexedDB (the database `folioline`, a copy per tab) and, when it
+starts (except in a live session or with `?new`), offers to recover the work of a tab that was
+closed, lost or reloaded in the last 14 days. It keeps its settings (the user's name, the
+language, appearance, rulers, the side panel and the markup options) in localStorage under
+`folioline-` keys, and its offline copy in the cache `folioline-v2`. Copies served from the same
+origin share them.
 
 ## Browsers
 

@@ -14,7 +14,8 @@ It holds everything the React and Vue interfaces share:
 - the page handle (`DocxEditorRef`, `installPageApi`) and a batch API in the style of the
   Office.js Word API (`createBrowser`, `createServer`)
 - the interface strings in twelve languages (`LOCALES`, `loadMessages`)
-- autosave to IndexedDB (`saveAutosave`, `loadAutosave`, `clearAutosave`)
+- autosave to IndexedDB, a copy per tab (`saveAutosave`, `loadAutosave`,
+  `adoptAutosave`, `discardAutosave`, `clearAutosave`)
 - the interface's state and actions without a framework (`FoliolineUI`, `EditorStore`), which
   the interfaces render
 

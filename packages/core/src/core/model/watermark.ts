@@ -5,7 +5,7 @@
  */
 import type { Node as PMNode } from 'prosemirror-model';
 import { schema } from './schema';
-import { attr, child, findFirst, parseFragment } from '../xml/xml';
+import { attr, child, escapeAttr, findFirst, parseFragment } from '../xml/xml';
 
 export interface TextWatermark {
   kind: 'text';
@@ -133,8 +133,6 @@ export function parseWatermark(xml: string, mediaOf: (rid: string) => string | n
   return { kind: 'picture', mediaPath: media, scale: 'auto', washout: !!attr(imagedata, 'gain') || !!attr(imagedata, 'blacklevel'), width: w, height: h };
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** Size of a text watermark shape in points, for a margin box of `boxW` points. */
 export function textWatermarkBox(w: TextWatermark, boxW: number, boxH: number): { width: number; height: number } {
   const n = Math.max(1, [...w.text].length);
@@ -157,14 +155,14 @@ export function watermarkXml(w: Watermark, seq: number, boxW = 468, boxH = 648):
   if (w.kind === 'text') {
     const { width, height } = textWatermarkBox(w, boxW, boxH);
     const rot = w.layout === 'diagonal' ? 'rotation:315;' : '';
-    const font = `font-family:&quot;${esc(w.font)}&quot;;font-size:${w.size === 'auto' ? 1 : w.size}pt${w.bold ? ';font-weight:bold' : ''}${w.italic ? ';font-style:italic' : ''}`;
+    const font = `font-family:&quot;${escapeAttr(w.font)}&quot;;font-size:${w.size === 'auto' ? 1 : w.size}pt${w.bold ? ';font-weight:bold' : ''}${w.italic ? ';font-style:italic' : ''}`;
     const opacity = Math.max(0, Math.min(1, 1 - w.transparency / 100));
-    return `<w:pict><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:formulas><v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/><v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/><v:f eqn="if @0 @4 21600"/><v:f eqn="mid @5 @6"/><v:f eqn="mid @8 @5"/><v:f eqn="mid @7 @8"/><v:f eqn="mid @6 @7"/><v:f eqn="sum @6 0 @5"/></v:formulas><v:path textpathok="t" o:connecttype="custom" o:connectlocs="@9,0;@10,10800;@11,21600;@12,10800" o:connectangles="270,180,90,0"/><v:textpath on="t" fitshape="t"/><v:handles><v:h position="#0,bottomRight" xrange="6629,14971"/></v:handles><o:lock v:ext="edit" text="t" shapetype="t"/></v:shapetype><v:shape id="PowerPlusWaterMarkObject${seq}" o:spid="_x0000_s${2049 + seq}" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:${width.toFixed(1)}pt;height:${height.toFixed(1)}pt;${rot}z-index:-251657216;${pos}" o:allowincell="f" fillcolor="#${w.color}" stroked="f"><v:fill opacity="${opacity.toFixed(2)}"/><v:textpath style="${font}" string="${esc(w.text)}"/><w10:wrap anchorx="margin" anchory="margin"/></v:shape></w:pict>`;
+    return `<w:pict><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:formulas><v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/><v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/><v:f eqn="if @0 @4 21600"/><v:f eqn="mid @5 @6"/><v:f eqn="mid @8 @5"/><v:f eqn="mid @7 @8"/><v:f eqn="mid @6 @7"/><v:f eqn="sum @6 0 @5"/></v:formulas><v:path textpathok="t" o:connecttype="custom" o:connectlocs="@9,0;@10,10800;@11,21600;@12,10800" o:connectangles="270,180,90,0"/><v:textpath on="t" fitshape="t"/><v:handles><v:h position="#0,bottomRight" xrange="6629,14971"/></v:handles><o:lock v:ext="edit" text="t" shapetype="t"/></v:shapetype><v:shape id="PowerPlusWaterMarkObject${seq}" o:spid="_x0000_s${2049 + seq}" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:${width.toFixed(1)}pt;height:${height.toFixed(1)}pt;${rot}z-index:-251657216;${pos}" o:allowincell="f" fillcolor="#${w.color}" stroked="f"><v:fill opacity="${opacity.toFixed(2)}"/><v:textpath style="${font}" string="${escapeAttr(w.text)}"/><w10:wrap anchorx="margin" anchory="margin"/></v:shape></w:pict>`;
   }
   const nat = { width: w.width ?? boxW, height: w.height ?? boxW * 0.66 };
   const k = w.scale === 'auto' ? Math.min(boxW / nat.width, boxH / nat.height) : w.scale / 100;
   const washout = w.washout ? ' gain="19661f" blacklevel="22938f"' : '';
-  return `<w:pict><v:shapetype id="_x0000_t75" coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe" filled="f" stroked="f"><v:stroke joinstyle="miter"/><v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/><o:lock v:ext="edit" aspectratio="t"/></v:shapetype><v:shape id="WordPictureWatermark${seq}" o:spid="_x0000_s${2049 + seq}" type="#_x0000_t75" style="position:absolute;margin-left:0;margin-top:0;width:${(nat.width * k).toFixed(1)}pt;height:${(nat.height * k).toFixed(1)}pt;z-index:-251657216;${pos}" o:allowincell="f"><v:imagedata r:id="media:${esc(w.mediaPath)}" o:title=""${washout}/></v:shape></w:pict>`;
+  return `<w:pict><v:shapetype id="_x0000_t75" coordsize="21600,21600" o:spt="75" o:preferrelative="t" path="m@4@5l@4@11@9@11@9@5xe" filled="f" stroked="f"><v:stroke joinstyle="miter"/><v:path o:extrusionok="f" gradientshapeok="t" o:connecttype="rect"/><o:lock v:ext="edit" aspectratio="t"/></v:shapetype><v:shape id="WordPictureWatermark${seq}" o:spid="_x0000_s${2049 + seq}" type="#_x0000_t75" style="position:absolute;margin-left:0;margin-top:0;width:${(nat.width * k).toFixed(1)}pt;height:${(nat.height * k).toFixed(1)}pt;z-index:-251657216;${pos}" o:allowincell="f"><v:imagedata r:id="media:${escapeAttr(w.mediaPath)}" o:title=""${washout}/></v:shape></w:pict>`;
 }
 
 /** The watermark carried by a header document, if any. */

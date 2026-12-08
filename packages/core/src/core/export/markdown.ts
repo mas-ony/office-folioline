@@ -7,6 +7,7 @@ import type { Mark, Node as PMNode } from 'prosemirror-model';
 import type { DocxDocument } from '../document';
 import { schema } from '../model/schema';
 import type { NumPr } from '../model/types';
+import { escapeText } from '../xml/xml';
 
 export interface MarkdownOptions {
   /** Show tracked deletions as ~~struck~~ text (default) or leave them out. */
@@ -134,7 +135,7 @@ class Writer {
       }
       case 'opaque_inline': return node.attrs.label === 'Text box' || node.attrs.label === 'Equation' ? escapeMarkdown(node.attrs.text ?? '') : '';
       case 'page_field': return '';
-      case 'image': return node.attrs.alt ? (html ? escapeHtml(node.attrs.alt) : `*${escapeMarkdown(node.attrs.alt)}*`) : '';
+      case 'image': return node.attrs.alt ? (html ? escapeText(node.attrs.alt) : `*${escapeMarkdown(node.attrs.alt)}*`) : '';
       default: return node.isText ? escapeMarkdown(node.text ?? '') : '';
     }
   }
@@ -237,10 +238,6 @@ class Writer {
   footnotes(): string {
     return this.notes.map((n) => `[^${n.label}]: ${n.text}`).join('\n');
   }
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** The document (current body) as Markdown. */

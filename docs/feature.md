@@ -19,8 +19,8 @@ and the tests.
 | Export PDF | Written in the browser, offline, with no upload: embedded font subsets with selectable text and links; words in right-to-left, complex and CJK scripts are drawn as images |
 | Export Markdown | Written in the browser: headings, emphasis, lists, pipe tables (nested tables as HTML), links, footnotes and endnotes as `[^n]`, tracked deletions struck through, picture descriptions; only what Markdown would misread is escaped |
 | Print | File › Print (Ctrl+P): the page layout through the browser's print dialog |
-| Autosave and recovery | A copy in IndexedDB, offered back with a restore banner |
-| Installable app, offline | PWA with a `.docx` file handler (offline caching needs HTTPS or localhost) |
+| Autosave and recovery | Each tab keeps a copy of its unsaved changes in IndexedDB; a tab that starts offers back the copy of a tab that was closed or lost (also when the address opens a document, as after a reload), with a restore banner (Recover asks first when the tab has unsaved changes), and the recovered work stays unsaved |
+| Installable app, offline | PWA with a `.docx` file handler; once opened, the whole app works offline, the examples included (the service worker needs HTTPS or localhost) |
 | Interface languages | Twelve: English, Polish, German, French, Japanese, Spanish, Portuguese (Brazil), Hebrew (right to left), Hindi, Indonesian, Turkish, Chinese (Simplified) |
 | Light and dark appearance | Pages shown inverted in dark, pictures keep their colours |
 

@@ -5,6 +5,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** The parts of the editor facade (window.docxEditor.getEditor()) the tests read. */
 type Ed = {
   fileName: string;
+  dirty: boolean;
   view: { state: { doc: { textContent: string }; selection: { from: number; to: number; $from: { parent: { attrs: Record<string, unknown>; textContent: string } } } } };
   pageCount: number;
   zoom: number;
@@ -267,4 +268,24 @@ export async function menu(page: Page, bar: string, item: string, sub?: string) 
     await expect(side).toBeVisible();
     await side.getByRole('menuitem', { name: sub }).or(side.getByRole('menuitemradio', { name: sub })).or(side.getByRole('menuitemcheckbox', { name: sub })).first().click();
   } else await entry.click();
+}
+
+/** How many recovery copies the app keeps (its database is opened the way the app opens it). */
+export function recoveryCopies(page: Page): Promise<number> {
+  return page.evaluate(
+    (name) =>
+      new Promise<number>((resolve, reject) => {
+        const req = indexedDB.open(name, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('autosave');
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const db = req.result;
+          const count = db.transaction('autosave').objectStore('autosave').count();
+          count.onsuccess = () => resolve(count.result);
+          count.onerror = () => reject(count.error);
+          db.close();
+        };
+      }),
+    'folioline',
+  );
 }

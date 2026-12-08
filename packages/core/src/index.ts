@@ -17,7 +17,7 @@ export {
   type Stream,
 } from './editor/DocxEditor';
 export { browserLocale, isLocale, isRtl, loadMessages, type Locale, LOCALES, makeTranslate, type MessageKey, type Messages, type Translate } from './i18n';
-export { type AutosaveRecord, clearAutosave, loadAutosave, saveAutosave } from './ui/autosave';
+export { adoptAutosave, type AutosaveCopy, type AutosaveRecord, clearAutosave, discardAutosave, loadAutosave, saveAutosave } from './ui/autosave';
 export { FoliolineUI, initialLocale, rootClassOf } from './ui/controller';
 export { type EditorSnapshot, EditorStore } from './ui/store';
 export * from './ui/types';

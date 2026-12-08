@@ -2,10 +2,11 @@ import { collabRelay } from '@folioline/relay';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { assetLicenses } from '../web-shared/vite/assetLicenses';
+import { precache } from '../web-shared/vite/precache';
 
 export default defineConfig({
   // collabRelay serves live sessions (Share) from `vite` and `vite preview`.
-  plugins: [react(), collabRelay(), assetLicenses()],
+  plugins: [react(), collabRelay(), assetLicenses(), precache()],
   base: './',
   // The icons, manifest, service worker and examples, shared with the Vue app.
   publicDir: '../web-shared/public',

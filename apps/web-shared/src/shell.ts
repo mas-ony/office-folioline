@@ -22,8 +22,8 @@ export const EXAMPLES: Example[] = [
 
 /**
  * Options from the address: `?room=` joins a live session, `?src=` and `?example=` open a document
- * and `?new` starts with a blank one. Otherwise the sample opens, and unsaved work from the last
- * visit is offered for recovery.
+ * and `?new` starts with a blank one. Otherwise the sample opens. Unsaved work from the last visit
+ * (or from before a reload) is offered for recovery, except in a live session or with `?new`.
  */
 export async function shellOptions(): Promise<FoliolineOptions> {
   const params = new URLSearchParams(location.search);
@@ -38,7 +38,7 @@ export async function shellOptions(): Promise<FoliolineOptions> {
     examples: EXAMPLES,
     storageKey: KEY,
     autosave: KEY,
-    offerRecovery: start,
+    offerRecovery: !room && !params.has('new'),
     globalShortcuts: true,
     room: room ?? undefined,
     document: src

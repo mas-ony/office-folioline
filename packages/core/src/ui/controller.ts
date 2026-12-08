@@ -12,7 +12,7 @@ import { DocxEditor } from '../editor/DocxEditor';
 import { normalizeMarkup, type RevisionMarkup } from '../editor/markup';
 import { DEFAULT_PEN, type BorderPen } from '../editor/tableFormat';
 import { browserLocale, isLocale, isRtl, loadMessages, type Locale, makeTranslate, type Messages } from '../i18n';
-import { type AutosaveRecord, clearAutosave, loadAutosave, saveAutosave } from './autosave';
+import { adoptAutosave, type AutosaveCopy, clearAutosave, discardAutosave, loadAutosave, saveAutosave } from './autosave';
 import { type Commands, createCommands } from './commands';
 import { cx, matchesMedia, MOBILE_QUERY, NARROW_QUERY, watchMedia } from './dom';
 import { EditorStore } from './store';
@@ -108,7 +108,7 @@ export class FoliolineUI implements UIControls {
   private openInput: HTMLInputElement | null = null;
   private imageInput: HTMLInputElement | null = null;
   private session: CollabSession | null = null;
-  private recovery: AutosaveRecord | null = null;
+  private recovery: AutosaveCopy | null = null;
   private autosaveTimer: ReturnType<typeof setTimeout> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private refitFrame = 0;
@@ -324,16 +324,22 @@ export class FoliolineUI implements UIControls {
   /** Pick pictures to insert at the caret. */
   pickImage = () => this.imageInput?.click();
 
-  /** Open the unsaved work autosave found. */
+  /** Open the unsaved work autosave found. It stays unsaved, and its copy stays until it is saved. */
   recover = () => {
     const r = this.recovery;
-    if (r) this.openBytes(r.bytes, r.fileName);
+    const db = this.options.autosave;
+    if (!r || !db || !this.confirmDiscard() || !this.openBytes(r.bytes, r.fileName, true)) return;
+    this.recovery = null;
+    this.set({ restore: null });
+    void adoptAutosave(db, r);
+    this.editor?.markDirty();
   };
 
   discardRecovery = () => {
+    const r = this.recovery;
     this.recovery = null;
     this.set({ restore: null });
-    if (this.options.autosave) void clearAutosave(this.options.autosave);
+    if (r && this.options.autosave) void discardAutosave(this.options.autosave, r);
   };
 
   /** Ask before replacing a document with unsaved changes. */
@@ -411,8 +417,8 @@ export class FoliolineUI implements UIControls {
     const db = this.options.autosave;
     const ed = this.editor;
     if (!db) return;
-    const rec = await loadAutosave(db);
-    if (this.editor !== ed || !rec || Date.now() - rec.savedAt >= RECOVERY_MS) return;
+    const rec = await loadAutosave(db, RECOVERY_MS);
+    if (this.editor !== ed || !rec) return;
     this.recovery = rec;
     this.set({ restore: { fileName: rec.fileName, savedAt: rec.savedAt } });
   }
@@ -513,8 +519,8 @@ export class FoliolineUI implements UIControls {
       const ed = this.editor;
       if (!ed) return;
       try {
+        // Not a save: the person may back out in the other app, so the changes stay unsaved.
         await navigator.share({ files: [new File([ed.exportBlob()], ed.fileName, { type: DOCX_MIME })], title: ed.fileName });
-        this.afterSave(ed);
       } catch (e) {
         if ((e as DOMException)?.name !== 'AbortError') this.toast((e as Error).message);
       }
@@ -672,6 +678,8 @@ export class FoliolineUI implements UIControls {
         if (!dirty || !db) return;
         if (this.autosaveTimer) clearTimeout(this.autosaveTimer);
         this.autosaveTimer = setTimeout(() => {
+          // Saved since the last change: no copy.
+          if (!ed.dirty) return;
           try {
             void saveAutosave(db, { fileName: ed.fileName, bytes: ed.exportDocx(), savedAt: Date.now() });
           } catch {
